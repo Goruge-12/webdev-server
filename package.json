@@ -1,0 +1,25 @@
+
+{
+  "name": "webdev-server",
+  "version": "1.0.0",
+  "description": "CS5610 Assignment 5 RESTful Web APIs",
+  "main": "index.ts",
+  "type": "module",
+  "scripts": {
+    "start": "tsx index.ts",
+    "dev": "nodemon --exec tsx index.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.3.0",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.5",
+    "nodemon": "^3.1.14",
+    "typescript": "^5.9.3"
+  }
+}

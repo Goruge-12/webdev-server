@@ -1,0 +1,31 @@
+
+[
+  {
+    "_id": "1234",
+    "name": "CS1234 React JS",
+    "number": "CS1234",
+    "description": "Full Stack software developer",
+    "image": "/images/reactjs.jpg"
+  },
+  {
+    "_id": "2345",
+    "name": "CS2345 Node JS",
+    "number": "CS2345",
+    "description": "Server side JavaScript",
+    "image": "/images/nodejs.jpg"
+  },
+  {
+    "_id": "3456",
+    "name": "CS3456 MongoDB",
+    "number": "CS3456",
+    "description": "NoSQL Databases",
+    "image": "/images/mongodb.jpg"
+  },
+  {
+    "_id": "RS101",
+    "name": "Rocket Propulsion",
+    "number": "RS101",
+    "description": "Introduction to Rocket Propulsion",
+    "image": "/images/reactjs.jpg"
+  }
+]
