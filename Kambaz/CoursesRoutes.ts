@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { randomUUID } from "node:crypto";
 import { courses } from "../Database/index";
+import CourseImage from "./CourseImageModel";
 
 export default function CoursesRoutes(app: Express) {
   app.get("/api/courses", (req, res) => {
@@ -49,13 +50,24 @@ export default function CoursesRoutes(app: Express) {
     res.json(courses[index]);
   });
 
-  app.delete("/api/courses/:courseId", (req, res) => {
+  app.delete("/api/courses/:courseId", async (req, res) => {
     const index = courses.findIndex(
       (course) => course._id === req.params.courseId
     );
 
     if (index === -1) {
       res.status(404).send("Course not found");
+      return;
+    }
+
+    try {
+      await CourseImage.deleteOne({
+        _id: req.params.courseId,
+      });
+    } catch {
+      res.status(500).json({
+        message: "Unable to remove course image",
+      });
       return;
     }
 
