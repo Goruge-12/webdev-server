@@ -340,5 +340,47 @@ export default function FinalRoutes(app:Express){
  });
 
  app.post('/api/quizzes/:qid/submit',(req,res)=>{const q=db.quizzes.find((x:any)=>x._id===req.params.qid),u=user(req);if(!q||!access(u,q.course))return fail(res,403,'No access');const preview=owner(u,q.course);const key=u._id+':'+q._id;const old=db.attempts[key];if(!preview&&(!q.published||(q.available&&Date.now()<Date.parse(q.available))||(q.until&&Date.now()>Date.parse(q.until))||(old?.count||0)>=(q.multipleAttempts?Number(q.allowedAttempts):1)||q.accessCode&&req.body.code!==q.accessCode))return fail(res,403,'Quiz unavailable or attempt limit reached');const answers=req.body.answers||{};const results=q.questions.map((x:any)=>{const answer=String(answers[x._id]??'');const correct=answer.trim()!==''&&x.correct.some((c:string)=>x.type==='Fill in the Blank'?c.trim().toLowerCase()===answer.trim().toLowerCase():c===answer);return {id:x._id,answer,correct,points:correct?Number(x.points):0};});const result={count:(old?.count||0)+1,date:new Date().toISOString(),score:results.reduce((s:number,x:any)=>s+x.points,0),total:points(q),results};if(!preview){db.attempts[key]=result;save();}res.json(result);});
+
+ // Module publication and student visibility.
+ app.get('/api/courses/:cid/modules', (req, res) => {
+   const cid = req.params.cid;
+   const u = user(req);
+
+   if (!access(u, cid)) {
+     return fail(res, 403, 'Course access required');
+   }
+
+   res.json(modules.filter(module =>
+     module.course === cid &&
+     (
+       owner(u, cid) ||
+       (module as { published?: boolean }).published !== false
+     )
+   ));
+ });
+
+ app.put('/api/courses/:cid/modules/publication', (req, res) => {
+   const cid = req.params.cid;
+
+   if (!owner(user(req), cid)) {
+     return fail(res, 403, 'Faculty only');
+   }
+
+   if (typeof req.body.published !== 'boolean') {
+     return fail(res, 400, 'Invalid publication status');
+   }
+
+   const courseModules = modules.filter(m => m.course === cid);
+
+   courseModules.forEach(module => {
+     Object.assign(module, {
+       published: req.body.published
+     });
+   });
+
+   save();
+   res.json(courseModules);
+ });
+
  app.use('/api',(req,res,next)=>{const u=user(req);const match=req.path.match(/^\/courses\/([^/]+)/);const mod=req.path.match(/^\/modules\/([^/]+)/);const cid=match?.[1]|| (mod?modules.find(m=>m._id===mod[1])?.course:undefined);if(cid&&!(req.method==='GET'?access(u,cid):owner(u,cid)))return fail(res,403,'Course permission denied');if(cid&&req.method!=='GET')res.on('finish',()=>{if(res.statusCode<400)save();});next();});
 }

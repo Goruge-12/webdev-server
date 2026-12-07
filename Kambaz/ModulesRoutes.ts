@@ -15,6 +15,7 @@ export default function ModulesRoutes(app: Express) {
     const newModule = {
       lessons: [],
       ...req.body,
+      published: false,
       _id: randomUUID(),
       course: req.params.courseId,
     };
@@ -30,6 +31,16 @@ export default function ModulesRoutes(app: Express) {
 
     if (index === -1) {
       res.status(404).send("Module not found");
+      return;
+    }
+
+    if (
+      "published" in req.body &&
+      typeof req.body.published !== "boolean"
+    ) {
+      res.status(400).json({
+        message: "Invalid publication status",
+      });
       return;
     }
 
