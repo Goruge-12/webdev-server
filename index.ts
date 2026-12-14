@@ -4,12 +4,18 @@ import express from "express";
 import cors from "cors";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
+import Lab6 from "./Lab6/index";
 import CoursesRoutes from "./Kambaz/CoursesRoutes";
 import ModulesRoutes from "./Kambaz/ModulesRoutes";
 import FinalRoutes, { initializeState } from "./Kambaz/FinalRoutes";
 
-await mongoose.connect(process.env.DATABASE_CONNECTION_STRING || "mongodb://127.0.0.1:27017/kambaz");
+await mongoose.connect(
+  process.env.DATABASE_CONNECTION_STRING ||
+  "mongodb://127.0.0.1:27017/kambaz"
+);
+
 await initializeState();
+
 const app = express();
 
 app.use(cors());
@@ -17,6 +23,7 @@ app.use(express.json({ limit: "1mb" }));
 
 Hello(app);
 Lab5(app);
+Lab6(app);
 FinalRoutes(app);
 CoursesRoutes(app);
 ModulesRoutes(app);
